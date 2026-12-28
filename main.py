@@ -1,74 +1,76 @@
 
-from src.document_loader import load_pdf
-from src.chunking import split_documents
 from src.embeddings import get_embedding_model
-from src.vector_store import create_vector_store
+from src.vector_store import get_vector_store
 from src.retriever import retrieve_documents
 from src.generator import generate_answer
 
 
 def main():
 
-    # 1. Load PDF
-    pdf_path = "docs/sample.pdf"
+    print("\nInitializing embedding model...")
 
-    documents = load_pdf(pdf_path)
-
-    print(f"Total pages extracted: {len(documents)}")
-
-
-    # 2. Split documents into chunks
-    chunks = split_documents(
-        documents,
-        chunk_size=500,
-        chunk_overlap=100
-    )
-
-    print(f"Total chunks generated: {len(chunks)}")
-
-
-    # 3. Initialize embedding model
     embedding_model = get_embedding_model()
 
-    print("\nGemini embedding model initialized.")
+    print("\nConnecting to existing ChromaDB...")
 
-
-    # 4. Store document chunks in ChromaDB
-    vector_store = create_vector_store(
-        chunks,
+    vector_store = get_vector_store(
         embedding_model
     )
 
-    print("\nDocuments stored in ChromaDB.")
+    # Verify that the collection contains documents
+    stored_data = vector_store.get()
 
+    if not stored_data["ids"]:
+        print(
+            "\nNo documents found in ChromaDB."
+            "\nPlease run ingest.py first."
+        )
+        return
 
-    # 5. Get user question
-    query = "Pre-season squad-strength assessment for chennai super kings"
+    print("\nConnected to ChromaDB successfully.")
 
-
-    # 6. Retrieve relevant chunks
-    relevant_documents = retrieve_documents(
-        vector_store=vector_store,
-        query=query,
-        k=3
+    print(
+        f"Total stored chunks: {len(stored_data['ids'])}"
     )
 
-    print(f"\nRetrieved chunks: {len(relevant_documents)}")
+    while True:
 
+        query = input(
+            "\nEnter your question (type 'exit' to quit): "
+        )
 
-    # 7. Generate answer using Gemini
-    answer = generate_answer(
-        question=query,
-        documents=relevant_documents
-    )
+        if query.strip().lower() == "exit":
+            print("\nExiting DocuMind...")
+            break
 
+        if not query.strip():
+            print("\nPlease enter a valid question.")
+            continue
 
-    # 8. Display final answer
-    print("\n" + "=" * 60)
-    print("DOCUMIND ANSWER")
-    print("=" * 60)
+        print("\nRetrieving relevant documents...")
 
-    print(answer)
+        relevant_documents = retrieve_documents(
+            vector_store=vector_store,
+            query=query,
+            k=3
+        )
+
+        print(
+            f"Retrieved chunks: {len(relevant_documents)}"
+        )
+
+        print("\nGenerating answer...")
+
+        answer = generate_answer(
+            question=query,
+            documents=relevant_documents
+        )
+
+        print("\n" + "=" * 60)
+        print("DOCUMIND ANSWER")
+        print("=" * 60)
+
+        print(answer)
 
 
 if __name__ == "__main__":

@@ -20,8 +20,6 @@ def create_vector_store(
         exist_ok=True
     )
 
-    # Generate stable IDs so rerunning the same PDF
-    # updates existing records instead of duplicating them.
     ids = [
         f"{chunk.metadata['source']}-{index}"
         for index, chunk in enumerate(chunks)
@@ -42,8 +40,10 @@ def get_vector_store(
     embedding_model: Embeddings
 ) -> Chroma:
 
-    return Chroma(
+    vector_store = Chroma(
         collection_name=COLLECTION_NAME,
         persist_directory=PERSIST_DIRECTORY,
         embedding_function=embedding_model
     )
+
+    return vector_store
