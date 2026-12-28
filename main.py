@@ -1,11 +1,8 @@
 
 from src.document_loader import load_pdf
 from src.chunking import split_documents
-from src.embeddings import (
-    get_embedding_model,
-    embed_documents,
-    embed_query
-)
+from src.embeddings import get_embedding_model
+from src.vector_store import create_vector_store
 
 
 def main():
@@ -25,31 +22,20 @@ def main():
 
     # Step 3: Initialize embedding model
     embedding_model = get_embedding_model()
-    print("\nGemini embedding models initialized.")
+    print("\nGemini embedding model initialized.")
 
-    # Step 4: Generate document embeddings
-    document_vectors = embed_documents(
+    # Step 4: Store chunks and embeddings in ChromaDB
+    vector_store = create_vector_store(
         chunks,
         embedding_model
     )
 
-    print(f"\nTotal document embeddings: {len(document_vectors)}")
+    # Step 5: Verify stored records
+    stored_data = vector_store.get()
+    stored_count = len(stored_data["ids"])
 
-    if document_vectors:
-        print(f"Document vector dimensions: {len(document_vectors[0])}")
-
-    # Step 5: Sample to test Query Embedding --> Generate a query embedding
-    question = "What is REST API authentication?"
-
-    query_vector = embed_query(
-        question,
-        embedding_model
-    )
-
-    print(f"\nQuery: {question}")
-    print(f"Query vector dimensions: {len(query_vector)}")
-
-    print("\nEmbedding generation completed successfully.")
+    print(f"\nDocuments stored in ChromaDB: {stored_count}")
+    print("ChromaDB storage completed successfully.")
 
 
 if __name__ == "__main__":
