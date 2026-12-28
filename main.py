@@ -4,28 +4,36 @@ from src.chunking import split_documents
 from src.embeddings import get_embedding_model
 from src.vector_store import create_vector_store
 from src.retriever import retrieve_documents
+from src.generator import generate_answer
 
 
 def main():
+
+    # 1. Load PDF
     pdf_path = "docs/sample.pdf"
 
-    # Step 1: Load PDF
     documents = load_pdf(pdf_path)
+
     print(f"Total pages extracted: {len(documents)}")
 
-    # Step 2: Split documents into chunks
+
+    # 2. Split documents into chunks
     chunks = split_documents(
         documents,
         chunk_size=500,
         chunk_overlap=100
     )
+
     print(f"Total chunks generated: {len(chunks)}")
 
-    # Step 3: Initialize Gemini embedding model
+
+    # 3. Initialize embedding model
     embedding_model = get_embedding_model()
+
     print("\nGemini embedding model initialized.")
 
-    # Step 4: Store documents in ChromaDB
+
+    # 4. Store document chunks in ChromaDB
     vector_store = create_vector_store(
         chunks,
         embedding_model
@@ -33,9 +41,12 @@ def main():
 
     print("\nDocuments stored in ChromaDB.")
 
-    # Step 5: Retrieve relevant documents
-    query = "What information does this document contain?"
 
+    # 5. Get user question
+    query = "Pre-season squad-strength assessment for chennai super kings"
+
+
+    # 6. Retrieve relevant chunks
     relevant_documents = retrieve_documents(
         vector_store=vector_store,
         query=query,
@@ -44,15 +55,20 @@ def main():
 
     print(f"\nRetrieved chunks: {len(relevant_documents)}")
 
-    # Step 6: Display retrieved documents
-    for index, document in enumerate(relevant_documents):
 
-        print("\n" + "=" * 60)
-        print(f"Retrieved Chunk: {index + 1}")
-        print(f"Source: {document.metadata['source']}")
-        print(f"Page: {document.metadata['page'] + 1}")
-        print("-" * 60)
-        print(document.page_content)
+    # 7. Generate answer using Gemini
+    answer = generate_answer(
+        question=query,
+        documents=relevant_documents
+    )
+
+
+    # 8. Display final answer
+    print("\n" + "=" * 60)
+    print("DOCUMIND ANSWER")
+    print("=" * 60)
+
+    print(answer)
 
 
 if __name__ == "__main__":
