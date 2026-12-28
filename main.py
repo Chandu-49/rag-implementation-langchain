@@ -1,6 +1,11 @@
+
 from src.document_loader import load_pdf
 from src.chunking import split_documents
-from src.embeddings import get_embedding_model, embed_documents
+from src.embeddings import (
+    get_embedding_model,
+    embed_documents,
+    embed_query
+)
 
 
 def main():
@@ -10,7 +15,7 @@ def main():
     documents = load_pdf(pdf_path)
     print(f"Total pages extracted: {len(documents)}")
 
-    # Step 2: Generate chunks
+    # Step 2: Split into chunks
     chunks = split_documents(
         documents,
         chunk_size=500,
@@ -18,18 +23,31 @@ def main():
     )
     print(f"Total chunks generated: {len(chunks)}")
 
-    # Step 3: Initialize Gemini embedding model
+    # Step 3: Initialize embedding model
     embedding_model = get_embedding_model()
-    print("\nGemini embedding model initialized.")
+    print("\nGemini embedding models initialized.")
 
-    # Step 4: Generate embeddings for chunks
-    vectors = embed_documents(chunks, embedding_model)
+    # Step 4: Generate document embeddings
+    document_vectors = embed_documents(
+        chunks,
+        embedding_model
+    )
 
-    print(f"\nTotal embeddings generated: {len(vectors)}")
+    print(f"\nTotal document embeddings: {len(document_vectors)}")
 
-    if vectors:
-        print(f"Vector dimensions: {len(vectors[0])}")
-        print(f"First 5 values: {vectors[0][:5]}")
+    if document_vectors:
+        print(f"Document vector dimensions: {len(document_vectors[0])}")
+
+    # Step 5: Sample to test Query Embedding --> Generate a query embedding
+    question = "What is REST API authentication?"
+
+    query_vector = embed_query(
+        question,
+        embedding_model
+    )
+
+    print(f"\nQuery: {question}")
+    print(f"Query vector dimensions: {len(query_vector)}")
 
     print("\nEmbedding generation completed successfully.")
 
