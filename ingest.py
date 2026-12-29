@@ -49,6 +49,6 @@ def ingest_document(pdf_path: str):
 
 if __name__ == "__main__":
 
-    pdf_path = "docs/sample.pdf"
+    pdf_path = "docs/ipl_2027_auction_dataset_for_documind.pdf"
 
     ingest_document(pdf_path)
